@@ -1,0 +1,32 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary files and logs
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.log
+tmp/
+temp/
+
+# Secrets and local environment settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Common generated artifacts
+.ipynb_checkpoints/
