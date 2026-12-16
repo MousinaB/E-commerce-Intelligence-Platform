@@ -86,6 +86,8 @@ Threshold comparison outputs (cell 24) show the expected precision/recall trade-
 
 The notebook includes feature importance and a confusion-matrix visualization. Its predictions are historical holdout/test results, not a live forecast. The dataset is from 2010–2011, so results should not be presented as current customer behavior.
 
+The project also stores the trained purchase-prediction model at `models/customer_purchase_model.pkl` (4,070,281 bytes; approximately 3.882 MiB). Static inspection found a protocol 4 pickle opcode stream with 282 parsed opcodes and a terminal `STOP` opcode. The artifact was **not deserialized or executed** during verification, so this confirms structural pickle parsing only—not runtime compatibility or model behavior. The Colab cells serialize the Random Forest with joblib, while the current dashboard continues to use saved prediction CSVs and does not load this artifact.
+
 ## 8. Gemini chatbot experiments
 
 The notebook develops an initial Pandas/joblib chatbot data engine, a regex question router, and a Streamlit chat interface (approximately cells 63–223). Functions retrieve sales summaries, customer segments, customer purchase predictions, top products, country revenue, segment counts, and collaborative recommendations. A later Gemini experiment uses the `google-genai` SDK and function/tool declarations so Python functions provide the business results (cells 216–223).

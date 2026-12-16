@@ -11,6 +11,8 @@ This folder preserves the original 382-cell Google Colab notebook and documents 
 
 The notebook begins with UCI Online Retail inspection, cleaning, sales summaries, RFM analysis, item-based recommendations, and a Random Forest purchase-prediction experiment. It then develops Colab-specific project exports, Streamlit/chatbot prototypes, Gemini tool-calling and RAG experiments, propensity-score matching, semantic product retrieval, and caption-based fashion/product recommendations.
 
+The repository also contains the trained purchase-prediction artifact at [`../models/customer_purchase_model.pkl`](../models/customer_purchase_model.pkl). It is a 4,070,281-byte pickle artifact associated with the Random Forest workflow. The current dashboard displays saved prediction CSV results and does not load this pickle.
+
 The notebook contains sequential revisions and cells that write or replace files in the Colab `/content` directory. Some cells install packages, use Colab file upload/download, start Streamlit through LocalTunnel, call Gemini, or save artifacts. Read [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) before running cells; the notebook is not a clean, idempotent `Run all` pipeline.
 
 ## Dataset source

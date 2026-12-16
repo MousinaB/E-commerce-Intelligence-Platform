@@ -137,9 +137,9 @@ This result is partial verification, not a fully passing test suite. No Streamli
 
 ## 12. Security and repository handling
 
-- `.env`, virtual environments, bytecode caches, raw/processed transaction data, reports, model pickle files, and the FAISS index are excluded by `.gitignore`.
+- `.env`, virtual environments, bytecode caches, raw/processed transaction data, reports, other model pickle files, and the FAISS index are excluded by `.gitignore`. The owner explicitly requested tracking `models/customer_purchase_model.pkl`; no other `.pkl` file is included.
 - `.env.example` documents the key name but contains no credential.
-- Only the semantic embeddings and mapping files are included among generated model/catalog artifacts; the public source workbook and processed customer transaction files remain local.
+- The specifically requested `models/customer_purchase_model.pkl` (4,070,281 bytes) and semantic embeddings/mapping are the tracked generated artifacts. Other pickle files, the public source workbook, and processed customer transaction files remain excluded/local. The dashboard does not load the pickle model.
 - The chatbot's Gemini calls are limited to classification fallback, and diagnostic handling is designed to avoid exposing API keys or request headers.
 - The project was published in the existing GitHub repository. The project implementation/artifact publication commit preceding this report was `40c98c12f624fffcd81368fc2dfd3afac0128f09` on `main`. This documentation update is intended as a subsequent commit. No deployment is implied by repository publication.
 
