@@ -21,6 +21,7 @@ PAGES = (
     "Customer Segmentation",
     "Product Recommendations",
     "Purchase Prediction",
+    "AI Chatbot",
 )
 
 
@@ -89,6 +90,34 @@ def _cached_customer_recommendations(
 
     components = _cached_recommendation_components(file_size, modified_ns)
     return recommend_products(customer_id, *components, top_n=top_n)
+
+
+@st.cache_resource(show_spinner="Loading the semantic search model and catalog...")
+def _cached_semantic_product_searcher(
+    embeddings_path: str,
+    embeddings_size: int,
+    embeddings_modified_ns: int,
+    mapping_path: str,
+    mapping_size: int,
+    mapping_modified_ns: int,
+):
+    """Load the pinned model and vectors once for the running Streamlit app."""
+    from src.search.semantic_search import (
+        MODEL_NAME,
+        MODEL_REVISION,
+        SemanticProductSearch,
+    )
+
+    # File metadata participates in Streamlit's cache key so replaced artifacts
+    # cause a fresh load. The model itself is loaded lazily on a submitted query.
+    del embeddings_size, embeddings_modified_ns, mapping_size, mapping_modified_ns
+    return SemanticProductSearch.from_files(
+        embeddings_path,
+        mapping_path,
+        model_name=MODEL_NAME,
+        model_revision=MODEL_REVISION,
+        device="cpu",
+    )
 
 
 def render_business_overview() -> None:
@@ -977,6 +1006,88 @@ def render_product_recommendations() -> None:
         },
     )
 
+    _render_semantic_product_search()
+
+
+def _render_semantic_product_search() -> None:
+    """Render semantic search separately from collaborative recommendations."""
+    st.markdown("---")
+    st.subheader("Semantic Product Search")
+    st.caption(
+        "Describe the kind of product you want. Results use the pinned "
+        "all-MiniLM-L6-v2 model and NumPy cosine similarity."
+    )
+
+    with st.form("semantic_product_search_form"):
+        query = st.text_input(
+            "Product description or search phrase",
+            placeholder="For example: Christmas decorations",
+            key="semantic_product_search_query",
+        )
+        top_k = st.slider(
+            "Number of results",
+            min_value=1,
+            max_value=10,
+            value=5,
+            key="semantic_product_search_top_k",
+        )
+        submitted = st.form_submit_button("Search products")
+
+    if not submitted:
+        return
+    if not isinstance(query, str) or not query.strip():
+        st.warning("Enter a product search phrase before searching.")
+        return
+
+    embeddings_path = PROJECT_ROOT / "models" / "semantic_search" / "product_embeddings.npy"
+    mapping_path = PROJECT_ROOT / "models" / "semantic_search" / "product_mapping.csv"
+    missing_paths = [
+        path.name for path in (embeddings_path, mapping_path) if not path.is_file()
+    ]
+    if missing_paths:
+        st.error(
+            "Semantic search artifacts are missing: "
+            + ", ".join(missing_paths)
+            + ". Add the embedding matrix and mapping CSV to the deployment."
+        )
+        return
+
+    try:
+        embeddings_stat = embeddings_path.stat()
+        mapping_stat = mapping_path.stat()
+        searcher = _cached_semantic_product_searcher(
+            str(embeddings_path),
+            embeddings_stat.st_size,
+            embeddings_stat.st_mtime_ns,
+            str(mapping_path),
+            mapping_stat.st_size,
+            mapping_stat.st_mtime_ns,
+        )
+        results = searcher.semantic_search(query, top_k=top_k)
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        st.error(f"Semantic search could not complete: {exc}")
+        return
+
+    if results.empty:
+        st.info("No matching products were found.")
+        return
+
+    st.dataframe(
+        results,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "StockCode": st.column_config.TextColumn("StockCode"),
+            "Description": st.column_config.TextColumn("Description"),
+            "Similarity": st.column_config.NumberColumn(
+                "Similarity", format="%.4f"
+            ),
+            "DescriptionAliases": st.column_config.TextColumn(
+                "Description aliases"
+            ),
+        },
+    )
+
 
 def render_purchase_prediction() -> None:
     """Display saved holdout predictions and notebook-recorded model results."""
@@ -1281,6 +1392,10 @@ elif selected_page == "Product Recommendations":
     render_product_recommendations()
 elif selected_page == "Purchase Prediction":
     render_purchase_prediction()
+elif selected_page == "AI Chatbot":
+    from dashboard.chatbot_ui import render_chatbot_page
+
+    render_chatbot_page()
 else:
     st.subheader(selected_page)
     st.info(

@@ -7,6 +7,7 @@ env/
 # Python bytecode and caches
 __pycache__/
 **/__pycache__/
+*.pyc
 *.py[cod]
 *$py.class
 
@@ -36,3 +37,9 @@ credentials/
 data/raw/
 data/processed/
 reports/
+
+# Local trained models and generated semantic-search artifacts
+models/*.pkl
+models/semantic_search/*
+!models/semantic_search/product_embeddings.npy
+!models/semantic_search/product_mapping.csv
